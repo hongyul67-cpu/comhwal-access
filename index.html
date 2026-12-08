@@ -10,7 +10,7 @@
   :root{
     --bg:#f6f7fb; --card:#ffffff; --card2:#f3f5fa; --line:#e8ebf2;
     --tx:#2b2f3a; --tx2:#5f667a; --pri:#4a7dff; --pri2:#3361e0;
-    --ok:#1e9e6f; --no:#e0405a; --warn:#ffb020; --gold:#f0a800;
+    --ok:#1e9e6f; --no:#e0405a; --warn:#ffb020; --gold:#f0a800;--goldtx:#a86f00;
     --grid:#ffffff; --gridhead:#eef1f7;
     --sh:0 4px 0 #e8ebf2;
   }
@@ -51,7 +51,7 @@
   .cattag{font-size:12px;font-weight:700;color:var(--pri2)}
   .ptitle{font-size:18px;font-weight:800;margin:2px 0 10px}
   .prompt{font-size:15px;line-height:1.6;background:var(--card2);border-radius:10px;padding:13px 15px;margin-bottom:14px}
-  .prompt b{color:var(--gold);font-weight:700}
+  .prompt b{color:var(--goldtx);font-weight:700}
   .tblname{font-size:12px;color:var(--tx2);margin:2px 0 6px;font-weight:700}
 
   .gridwrap{overflow-x:auto;margin-bottom:14px;border-radius:10px;border:1px solid var(--line)}
@@ -90,7 +90,7 @@
   .feedback.ok{background:rgba(30,158,111,.14);border-left:4px solid var(--ok)}
   .feedback.no{background:rgba(224,64,90,.14);border-left:4px solid var(--no)}
   .feedback .ansline{font-family:'Consolas',monospace;background:#f3f5fa;padding:8px 10px;border-radius:8px;
-    margin-top:8px;font-size:14px;color:var(--gold);word-break:break-all;white-space:pre-wrap}
+    margin-top:8px;font-size:14px;color:var(--goldtx);word-break:break-all;white-space:pre-wrap}
   @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
   .result{text-align:center}
@@ -109,13 +109,10 @@
   #learn .lcard h3{font-size:16.5px;margin:0 0 12px;line-height:1.4}
   #learn .lcard ul{margin:12px 0 0;padding-left:20px;line-height:1.7;font-size:14.5px;overflow-wrap:anywhere}
   #learn .lcard code{font-family:Consolas,monospace;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:5px;padding:1px 6px;white-space:normal;word-break:break-all}
-  #learn .lans{color:var(--gold)}
+  #learn .lans{color:var(--goldtx)}
   #learn figure.fig figcaption{color:var(--tx2)}
   #bp .figcap-bp{font-size:clamp(11px,1vw,16px);text-align:center;opacity:.85;margin-top:4px;line-height:1.4}
 
-  /* 수업 슬라이드(board-pro, 어두운 칠판)는 예전 어두운 색 변수를 그대로 쓴다 — 칠판 그림이 이 변수로 그려짐 */
-  #bp,#bp-menu,.bp-ov{--bg:#0f1220;--bg2:#171b2e;--card:#1f2440;--card2:#262c4e;--line:#333a63;--tx:#eef1ff;--tx2:#a6adcf;
-      --pri:#4f7cff;--pri2:#6f95ff;--ok:#27c093;--no:#ff5a6a;--gold:#ffd23f;--grid:#141a33;--gridhead:#2a3157;--target:#3a2f13}
   /* ── 귀여운 키트 (lighten.py 2026-12-08) — 통통한 단추·둥근 카드 ── */
   .panel,.card{border-width:2px;border-radius:24px;box-shadow:0 4px 0 #e8ebf2}
   .tab{border-width:2px;border-radius:16px;font-weight:800;box-shadow:0 3px 0 #e8ebf2;transition:transform .07s,box-shadow .07s}
@@ -149,7 +146,7 @@
       <h2>모드 선택</h2>
       <div class="modes2">
         <div class="mcard cls on" id="mcClass" onclick="pickMode('class')">
-          <b>👩‍🏫 함께 풀기 (수업용)</b><span><b style="color:var(--gold)">순서 고정</b> · 1번부터 차례대로 · 앞뒤로 이동 · 번호로 바로 가기</span>
+          <b>👩‍🏫 함께 풀기 (수업용)</b><span><b style="color:var(--goldtx)">순서 고정</b> · 1번부터 차례대로 · 앞뒤로 이동 · 번호로 바로 가기</span>
         </div>
         <div class="mcard" id="mcPractice" onclick="pickMode('practice')">
           <b>📚 혼자 연습 (랜덤)</b><span>문제가 <b style="color:var(--pri2)">섞여서</b> 나와요 · 바로 채점 · 힌트·모범답안</span>
