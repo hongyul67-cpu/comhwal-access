@@ -8,15 +8,15 @@
 <title>컴활 1급 실기 · SQL 쿼리 연습소</title>
 <style>
   :root{
-    --bg:#0f1220; --card:#1f2440; --card2:#262c4e; --line:#333a63;
-    --tx:#eef1ff; --tx2:#a6adcf; --pri:#4f7cff; --pri2:#6f95ff;
-    --ok:#27c093; --no:#ff5a6a; --warn:#ffb020; --gold:#ffd23f;
-    --grid:#141a33; --gridhead:#2a3157;
-    --sh:0 10px 30px rgba(0,0,0,.35);
+    --bg:#f6f7fb; --card:#ffffff; --card2:#f3f5fa; --line:#e8ebf2;
+    --tx:#2b2f3a; --tx2:#5f667a; --pri:#4a7dff; --pri2:#3361e0;
+    --ok:#1e9e6f; --no:#e0405a; --warn:#ffb020; --gold:#f0a800;
+    --grid:#ffffff; --gridhead:#eef1f7;
+    --sh:0 4px 0 #e8ebf2;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   body{margin:0;font-family:'Segoe UI',system-ui,-apple-system,'Malgun Gothic',sans-serif;
-    background:radial-gradient(1000px 600px at 70% -10%,#20264a 0,transparent 60%),var(--bg);
+    background:radial-gradient(1000px 600px at 70% -10%,#eef1f7 0,transparent 60%),var(--bg);
     color:var(--tx);min-height:100vh}
   .wrap{max-width:860px;margin:0 auto;padding:16px 16px 48px}
   .hidden{display:none!important}
@@ -61,35 +61,35 @@
   table.sheet td{background:var(--grid)}
   table.sheet td.num{text-align:right}
 
-  .sqlbar{border:2px solid var(--line);border-radius:10px;overflow:hidden;background:#12162b}
+  .sqlbar{border:2px solid var(--line);border-radius:10px;overflow:hidden;background:#f3f5fa}
   .sqlbar:focus-within{border-color:var(--pri)}
   .sqlbar textarea{width:100%;background:none;border:none;outline:none;color:var(--tx);resize:vertical;
     font-family:'Consolas','D2Coding',monospace;font-size:15px;padding:12px 13px;line-height:1.5;min-height:64px}
   .toolbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
   .spacer{flex:1}
   /* 쿼리를 쓰는 동안 아래에 나타나는 실행 결과 미리보기 */
-  .livebox{margin-top:10px;border:1.5px dashed var(--line);border-radius:10px;padding:10px 12px;background:#12162b}
+  .livebox{margin-top:10px;border:1.5px dashed var(--line);border-radius:10px;padding:10px 12px;background:#f3f5fa}
   .livebox.ok{border-color:var(--ok);border-style:solid}
   .livebox.err{border-color:var(--no);border-style:solid}
   .livehead{font-size:12px;font-weight:800;color:var(--tx2);display:flex;align-items:center;gap:8px}
   .livebox.ok .livehead{color:var(--ok)} .livebox.err .livehead{color:var(--no)}
   .livemsg{font-size:13px;color:var(--tx2);margin-top:6px;line-height:1.5}
-  .livebox.err .livemsg{color:#ff9aa5;font-family:'Consolas',monospace}
+  .livebox.err .livemsg{color:#e0405a;font-family:'Consolas',monospace}
   .modes2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 4px}
   @media(max-width:520px){.modes2{grid-template-columns:1fr}}
   .mcard{background:var(--card2);border:1.5px solid var(--line);border-radius:12px;padding:13px 15px;
     cursor:pointer;transition:.12s;display:flex;flex-direction:column;gap:4px}
   .mcard:hover{transform:translateY(-2px)}
-  .mcard.on{border-color:var(--pri);box-shadow:0 0 0 2px rgba(79,124,255,.3)}
+  .mcard.on{border-color:var(--pri);box-shadow:0 0 0 2px rgba(74,125,255,.3)}
   .mcard.cls.on{border-color:var(--gold);box-shadow:0 0 0 2px rgba(255,210,63,.28)}
   .mcard b{font-size:14.5px} .mcard span{font-size:12px;color:var(--tx2);line-height:1.45}
   .jump{background:var(--card2);color:var(--tx);border:1px solid var(--line);border-radius:10px;
     padding:10px 12px;font-size:13.5px;font-weight:700;max-width:230px}
 
   .feedback{margin-top:14px;padding:14px 16px;border-radius:12px;font-size:14px;line-height:1.6;animation:pop .2s}
-  .feedback.ok{background:rgba(39,192,147,.14);border-left:4px solid var(--ok)}
-  .feedback.no{background:rgba(255,90,106,.14);border-left:4px solid var(--no)}
-  .feedback .ansline{font-family:'Consolas',monospace;background:#12162b;padding:8px 10px;border-radius:8px;
+  .feedback.ok{background:rgba(30,158,111,.14);border-left:4px solid var(--ok)}
+  .feedback.no{background:rgba(224,64,90,.14);border-left:4px solid var(--no)}
+  .feedback .ansline{font-family:'Consolas',monospace;background:#f3f5fa;padding:8px 10px;border-radius:8px;
     margin-top:8px;font-size:14px;color:var(--gold);word-break:break-all;white-space:pre-wrap}
   @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
@@ -112,6 +112,27 @@
   #learn .lans{color:var(--gold)}
   #learn figure.fig figcaption{color:var(--tx2)}
   #bp .figcap-bp{font-size:clamp(11px,1vw,16px);text-align:center;opacity:.85;margin-top:4px;line-height:1.4}
+
+  /* 수업 슬라이드(board-pro, 어두운 칠판)는 예전 어두운 색 변수를 그대로 쓴다 — 칠판 그림이 이 변수로 그려짐 */
+  #bp,#bp-menu,.bp-ov{--bg:#0f1220;--bg2:#171b2e;--card:#1f2440;--card2:#262c4e;--line:#333a63;--tx:#eef1ff;--tx2:#a6adcf;
+      --pri:#4f7cff;--pri2:#6f95ff;--ok:#27c093;--no:#ff5a6a;--gold:#ffd23f;--grid:#141a33;--gridhead:#2a3157;--target:#3a2f13}
+  /* ── 귀여운 키트 (lighten.py 2026-12-08) — 통통한 단추·둥근 카드 ── */
+  .panel,.card{border-width:2px;border-radius:24px;box-shadow:0 4px 0 #e8ebf2}
+  .tab{border-width:2px;border-radius:16px;font-weight:800;box-shadow:0 3px 0 #e8ebf2;transition:transform .07s,box-shadow .07s}
+  .tab:active{transform:translateY(3px);box-shadow:none}
+  .tab[aria-pressed="true"],.tab.on,.tab.active{box-shadow:0 3px 0 #3361e0}
+  .tab.arcade{background:#ffb020;color:#fff;border-color:#ffb020;box-shadow:0 3px 0 #e0900a}
+  .tab.arcade:hover{color:#fff;filter:brightness(1.05)}
+  .btn{border-radius:16px;font-weight:900;transition:transform .07s,box-shadow .07s}
+  .btn:not(.ghost):not(:disabled){box-shadow:0 4px 0 #3361e0}
+  .btn.ghost{border-width:2px;box-shadow:0 4px 0 #e8ebf2}
+  .btn.sec:not(:disabled){box-shadow:0 4px 0 #dfe3ec}
+  .btn.green:not(:disabled){box-shadow:0 4px 0 #11803a}
+  .btn.red:not(:disabled){box-shadow:0 4px 0 #b8304a}
+  .btn:active:not(:disabled){transform:translateY(4px);box-shadow:none}
+  .choice{border-radius:16px;box-shadow:0 3px 0 #e8ebf2}
+  .choice.correct{box-shadow:0 3px 0 #58cc6a}
+  .choice.wrong{box-shadow:0 3px 0 #ff8a9a}
 </style>
 </head>
 <body>
