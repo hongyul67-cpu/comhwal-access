@@ -200,7 +200,15 @@ function checkAnswer() {
   var model = SQLEngine.run(p.answer, tbl);
   // 액션 쿼리(INSERT/UPDATE/DELETE)는 '실행 후 테이블 상태'를, 선택 쿼리는 결과셋을 비교
   var typeMatch = (!!model.action === !!stu.action);
-  var ok = !('error' in model) && typeMatch && sameResult(stu, model, model.action ? false : model.ordered);
+  var rowsMatch = !('error' in model) && typeMatch && sameResult(stu, model, model.action ? false : model.ordered);
+  // 발문이 이름을 지정한 열만 모범답안의 머리글과 대조한다 (열 위치는 0부터).
+  var wrongHeader;
+  if (rowsMatch && p.namedColumns) {
+    wrongHeader = p.namedColumns.find(function (i) {
+      return String(stu.columns[i]).toUpperCase() !== model.columns[i].toUpperCase();
+    });
+  }
+  var ok = rowsMatch && wrongHeader === undefined;
   state.answered = true;
   clearLiveTimer();
   $('sql').disabled = true;
@@ -213,6 +221,11 @@ function checkAnswer() {
     $('scoreLabel').textContent = state.correct + '점';
     head = '<b>✅ 정답!</b> ' + (stu.action ? ('실행 후 ' + stu.rows.length + '행') : ('실행 결과 ' + stu.rows.length + '행'));
     cls = 'ok';
+  } else if (wrongHeader !== undefined) {
+    head = '<b>❌ 열 이름을 확인하세요.</b> 조회한 값은 맞습니다. ' + (wrongHeader + 1) +
+      '번째 열의 현재 이름은 <b>' + esc(stu.columns[wrongHeader]) + '</b>이고, 문제에서 지정한 이름은 <b>' +
+      esc(model.columns[wrongHeader]) + '</b>입니다.';
+    cls = 'no';
   } else if (!typeMatch) {
     head = '<b>❌ 오답</b> · 쿼리 종류가 다릅니다. ' + (model.action ? '데이터를 바꾸는 <b>실행 쿼리</b>가 필요해요.' : '조회하는 <b>SELECT</b>가 필요해요.');
     cls = 'no';
