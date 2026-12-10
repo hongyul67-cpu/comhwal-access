@@ -1,0 +1,113 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>데이터베이스 질의로 조건별 생산 기록 찾기 · 컴활 1급</title><style>:root{--ink:#18303c;--blue:#194d64;--pale:#eaf3f4}*{box-sizing:border-box}body{margin:0;background:#f2f5f5;color:var(--ink);font:16px/1.55 system-ui,"맑은 고딕",sans-serif}main{max-width:870px;margin:auto;padding:1rem}header,section{background:white;margin:.8rem 0;padding:clamp(1rem,4vw,2rem);border:1px solid #c3cfd1;border-radius:10px}header{border-top:5px solid var(--blue)}h1,h2,h3{line-height:1.32;margin:.55rem 0}a{color:var(--blue);font-weight:650}button,nav a{color:var(--blue);font:inherit;font-weight:650;background:white;border:1px solid #9cafb5;border-radius:5px;cursor:pointer;padding:.35rem .75rem}button:disabled{opacity:.45;cursor:default}nav,.controls,.identity{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}.slide{margin:.65rem 0;padding:.75rem 1rem;background:var(--pale);border-left:4px solid var(--blue)}.slide p,.task-row p{margin:.35rem 0}button.primary{color:white;background:var(--blue)}label{display:block;font-weight:650;margin:.7rem 0}.identity label{flex:1 1 75px}input,textarea{width:100%;display:block;font:inherit;padding:.4rem;border:1px solid #74878d;border-radius:4px}textarea{min-height:4.3rem}.write{height:1.9rem;border-bottom:1px solid #92a1a4}.task-row{margin:1rem 0}.paper{display:none}[hidden]{display:none!important}.model{margin:.6rem 0;padding:.45rem .65rem;border:1px solid #b5c5c9}.model p{margin:.25rem 0}.model table{width:100%;border-collapse:collapse;font-size:.95em}.model td,.model th{text-align:left;border:1px solid #a7b4b8;padding:.25rem}.model caption{text-align:left;font-weight:700;padding:.2rem 0}.model svg{display:block;margin:auto;width:100%;max-width:640px;height:auto}.tables{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:.6rem}.module-nav{display:flex;gap:1rem;flex-wrap:wrap;margin:1rem 0}
+.handout{margin:.6rem 0;padding:.6rem .8rem;background:var(--pale);border-left:4px solid var(--blue)}.handout p{margin:.2rem 0 .5rem}@media screen{.drawing{overflow-x:auto}.drawing svg{min-width:560px}}@media screen and (min-width:640px){.model p.screen{display:none}}.wide{overflow-x:auto}#sqlout{border-collapse:collapse}#sqlout th,#sqlout td{border:1px solid #a7b4b8;padding:.2rem .5rem;text-align:left}#sqltext{font-family:Consolas,"맑은 고딕",monospace}.model table{font-variant-numeric:tabular-nums}
+@page{size:A4 portrait;margin:11mm}@media print{body,main,#worksheet{background:white;color:black;padding:0;margin:0;border:none;max-width:none}main>*:not(#worksheet),#worksheet button,.screen{display:none!important}.paper{display:block}h2{font-size:14pt;margin:0 0 1mm}.model,.task-row{break-inside:avoid}.model{font-size:8.6pt;line-height:1.25;margin:1mm 0;padding:1.2mm 2.5mm}.model svg{width:150mm}.model svg.tool{width:132mm}.model table{font-size:8.3pt}.model td,.model th{padding:.3mm 1.2mm}.tables{grid-template-columns:1fr 1fr;gap:2.5mm}.task-row{margin:1.2mm 0}.task-row p{font-size:9.4pt;margin:0;line-height:1.3}.task-row b{font-size:10.4pt}.write{height:6mm}p.paper{font-size:10pt;margin:1mm 0}}
+.quick{border-top:1px solid #c4cfd3;padding:.8rem 0}.quick p{margin:.3rem 0}.quick button{margin:.25rem .4rem .25rem 0}.quick [role=status]{color:#234e61;font-weight:650}.practice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:.2rem 1.4rem}@media print{.write{height:7.6mm}.task-row{margin:.8mm 0;line-height:1.3}.task-row b,.task-row p{display:inline}.task-row p:before{content:"　"}.model{font-size:8pt}.model table{font-size:7.9pt}}</style></head>
+<body><main><header><a href="index.html">컴활 1급 SQL 연습소 홈</a><p>컴활 1급 · 집중 수업 6~8차시 · 학기 편성 11~17주</p><h1>데이터베이스 질의로 조건별 생산 기록 찾기</h1><p>생산 전표와 품목표를 데이터베이스로 가져와 교대, 기간, 공정, 라인 조건으로 기록을 찾습니다. 질의 결과가 맞는지 원자료의 전표와 행 수로 확인하고, 새 요청에도 저장한 질의를 고쳐 쓰세요.</p><p class="screen">액세스가 없는 자리에서는 아래 「화면에서 SQL 실행해 보기」로 조건 질의를 먼저 연습할 수 있습니다. 생산 자료는 수업용 가상 자료입니다.</p><nav aria-label="수업 자료"><a href="#slides">설명 슬라이드</a><a href="#sql">화면에서 실행</a><a href="#practice">주차별 연습</a><a href="#worksheet">인쇄 학습지</a><a href="#assignment">파일 과제</a></nav></header>
+<section id="slides"><h2>설명 슬라이드</h2><article class="slide"><small>11주 · 1차시</small><h3>가져온 뒤에는 행 수부터 맞춘다</h3><p>엑셀 시트를 데이터베이스로 가져오면 열 이름은 <b>필드</b>, 한 줄은 <b>레코드</b>가 됩니다. 원자료의 건수와 테이블의 레코드 수가 같은지 먼저 확인합니다. 두 테이블에 모두 있는 코드 필드가 둘을 이어 줍니다.</p><p>시범: 공구 대여 25건과 공구 목록 8건을 가져오면 각각 25와 8이 되어야 하고, 두 표는 「공구번호」로 이어집니다.</p><p><b>첫 줄을 필드 이름으로 쓰지 않으면 레코드 수는 몇이 될까요?</b></p></article>
+<article class="slide" hidden><small>12주 · 1차시</small><h3>SELECT · FROM · WHERE</h3><p><b>SELECT</b>는 보여 줄 필드, <b>FROM</b>은 자료가 있는 테이블, <b>WHERE</b>는 남길 조건입니다. 문자 조건은 따옴표로 묶습니다. 결과의 첫 줄과 마지막 줄을 원자료에서 찾아 조건에 맞는지 봅니다.</p><p>시범: SELECT * FROM 점검 WHERE 설비='프레스' — 결과의 첫 점검번호를 점검표에서 찾아 설비가 프레스인지 확인합니다.</p><p><b>첫 줄과 마지막 줄만 맞으면 나머지도 모두 맞을까요?</b></p></article>
+<article class="slide" hidden><small>13주 · 1차시</small><h3>BETWEEN은 양 끝을 포함한다</h3><p>기간 조건은 <b>BETWEEN #시작일# AND #종료일#</b>로 쓰며 시작일과 종료일의 기록이 모두 들어갑니다. 액세스의 날짜는 #으로 묶습니다. 다른 조건을 함께 만족해야 하면 AND로 잇습니다.</p><p>시범: 「2월 1일부터 2월 5일까지 세척 공정」: WHERE 작업일 BETWEEN #2027-02-01# AND #2027-02-05# AND 공정='세척'. 2월 1일과 5일 기록이 들어왔는지 봅니다.</p><p><b>AND를 OR로 잘못 쓰면 결과는 늘까요, 줄까요?</b></p></article>
+<article class="slide" hidden><small>14주 · 1차시</small><h3>묶어서 합계를 낸다</h3><p><b>GROUP BY</b>는 같은 값끼리 묶고 <b>SUM</b>은 묶음마다 더합니다. 묶음의 합을 모두 더하면 전체 합과 같아야 합니다. 다른 파일의 집계와 다르면 값보다 <b>범위</b>를 먼저 비교합니다.</p><p>시범: SELECT 설비, SUM(정지시간) AS 합계 FROM 점검 GROUP BY 설비. 엑셀의 범위가 첫 행에서 시작하는지, 마지막 행까지 가는지 봅니다.</p><p><b>차이가 딱 한 건의 값과 같다면 무엇을 의심할까요?</b></p></article>
+<article class="slide" hidden><small>15주 · 1차시</small><h3>연결하면 행이 늘어날 수 있다</h3><p><b>INNER JOIN</b>은 두 표에서 코드가 같은 줄끼리 잇습니다. 한쪽에 같은 코드가 두 줄 있으면 그 코드의 기록은 <b>두 번씩</b> 나옵니다. 이은 뒤의 행 수를 원자료의 행 수와 비교합니다.</p><p>시범: 대여 10건 가운데 T-3 공구가 3건이고 공구 목록에 T-3이 두 줄 있으면 결과는 10 + 3 = 13행입니다.</p><p><b>늘어난 결과로 합계를 내면 어떤 일이 생길까요?</b></p></article>
+<article class="slide" hidden><small>16주 · 1차시</small><h3>필드 순서와 정렬을 요청대로</h3><p>SELECT 뒤에 적은 순서대로 필드가 나옵니다. <b>ORDER BY 필드 DESC</b>는 큰 값부터, ASC나 생략은 작은 값부터 보여 줍니다. 저장한 질의는 조건 한 곳만 고쳐 다시 쓸 수 있습니다.</p><p>시범: SELECT 점검일, 설비, 정지시간 FROM 점검 ORDER BY 정지시간 DESC — 정지시간이 가장 긴 기록이 맨 위에 옵니다.</p><p><b>정렬 기준이 같은 두 줄은 어떤 순서로 나올까요?</b></p></article>
+<article class="slide" hidden><small>17주 · 1차시</small><h3>새 요청은 복제해서 조건만 바꾼다</h3><p>맞는 질의를 <b>복사해 새 이름</b>으로 저장한 뒤 조건, 필드, 정렬을 하나씩 바꿉니다. 원래 질의는 남겨 둡니다. 원자료에서 조건에 맞는 줄을 직접 세어 결과 행 수와 비교하고, 받는 사람에게 조건과 행 수를 함께 알립니다.</p><p>시범: 「프레스_2월」 질의를 복제해 「밀링_2월」로 저장하고 설비 조건만 바꿉니다. 원자료에서 센 6건과 결과 6행이 같습니다.</p><p><b>질의 이름만 보고 조건을 알 수 있게 하려면 어떻게 지으면 좋을까요?</b></p></article><div class="controls"><button id="prev" type="button">이전 장</button><output id="position" aria-live="polite"></output><button id="next" type="button">다음 장</button></div></section>
+<section id="sql"><h2>화면에서 SQL 실행해 보기</h2><p>학습지의 <b>전표</b> 16건이 들어 있습니다. 액세스에 넣기 전에 조건과 묶기, 정렬을 시험해 보세요. 이 화면은 표 하나만 다루므로 15주의 연결 질의는 액세스에서 실행합니다.</p><label>SQL 문<textarea id="sqltext" spellcheck="false">SELECT 전표번호, 공정, 생산수량 FROM 전표 WHERE 공정='조립'</textarea></label><div class="controls"><button type="button" id="sqlrun">실행</button></div><p id="sqlnote" role="status"></p><div class="wide"><table id="sqlout"></table></div></section>
+<script src="sqlengine.js"></script>
+<section id="practice"><h2>주차별 연습</h2><p>학습지와 다른 예로 한 문항씩 풀어 보세요. 한 번 고르면 풀이가 나옵니다.</p><div class="practice-grid"><div class="quick" data-correct="1" data-explanation="FROM에는 테이블 이름, WHERE에는 조건을 씁니다."><small>12주 · 조건</small><p><b>특정 라인의 기록만 남길 때 조건을 쓰는 자리는?</b></p><button type="button">FROM</button><button type="button">WHERE</button><p role="status"></p></div>
+<div class="quick" data-correct="0" data-explanation="BETWEEN은 양 끝 값을 포함합니다."><small>13주 · 경계</small><p><b>BETWEEN 10 AND 20에 들어가는 값은?</b></p><button type="button">10과 20도 들어간다</button><button type="button">11부터 19까지만 들어간다</button><p role="status"></p></div>
+<div class="quick" data-correct="1" data-explanation="「~별」에 해당하는 필드로 묶고 정지시간을 더합니다."><small>14주 · 묶기</small><p><b>설비별 정지시간 합계를 구할 때 GROUP BY 뒤에 쓰는 필드는?</b></p><button type="button">정지시간</button><button type="button">설비</button><p role="status"></p></div>
+<div class="quick" data-correct="0" data-explanation="A코드 기록 2건이 두 번씩 나와 2행이 늘어납니다."><small>15주 · 행 수</small><p><b>기록 12건 중 A코드가 2건이고, 코드표에 A가 두 줄 있다. 이은 결과는?</b></p><button type="button">14행</button><button type="button">12행</button><p role="status"></p></div>
+<div class="quick" data-correct="1" data-explanation="DESC는 큰 값에서 작은 값 순서입니다."><small>16주 · 정렬</small><p><b>수량이 많은 것부터 보려면?</b></p><button type="button">ORDER BY 수량</button><button type="button">ORDER BY 수량 DESC</button><p role="status"></p></div></div></section>
+<section id="worksheet"><h2>생산 전표 질의 학습지</h2><p class="paper">컴활 1급 6~8차시 · 11~17주　반 ______　번호 ______　이름 ____________</p><div class="model"><div class="tables slips"><table class=""><caption>전표(16건) · 앞 8건</caption><thead><tr><th>번호</th><th>작업일</th><th>교대</th><th>라인</th><th>공정</th><th>품목</th><th>수량</th></tr></thead><tbody><tr><td>D01</td><td>3/2</td><td>주간</td><td>L1</td><td>절단</td><td>P-10</td><td>120</td></tr><tr><td>D02</td><td>3/2</td><td>야간</td><td>L2</td><td>용접</td><td>P-20</td><td>80</td></tr><tr><td>D03</td><td>3/3</td><td>주간</td><td>L1</td><td>절단</td><td>P-30</td><td>60</td></tr><tr><td>D04</td><td>3/3</td><td>야간</td><td>L1</td><td>조립</td><td>P-10</td><td>100</td></tr><tr><td>D05</td><td>3/4</td><td>주간</td><td>L2</td><td>용접</td><td>P-20</td><td>50</td></tr><tr><td>D06</td><td>3/4</td><td>야간</td><td>L2</td><td>절단</td><td>P-40</td><td>90</td></tr><tr><td>D07</td><td>3/5</td><td>주간</td><td>L1</td><td>용접</td><td>P-10</td><td>70</td></tr><tr><td>D08</td><td>3/5</td><td>야간</td><td>L1</td><td>절단</td><td>P-30</td><td>40</td></tr></tbody></table><table class=""><caption>뒤 8건</caption><thead><tr><th>번호</th><th>작업일</th><th>교대</th><th>라인</th><th>공정</th><th>품목</th><th>수량</th></tr></thead><tbody><tr><td>D09</td><td>3/8</td><td>주간</td><td>L2</td><td>조립</td><td>P-40</td><td>110</td></tr><tr><td>D10</td><td>3/8</td><td>야간</td><td>L2</td><td>용접</td><td>P-10</td><td>60</td></tr><tr><td>D11</td><td>3/9</td><td>주간</td><td>L1</td><td>절단</td><td>P-20</td><td>130</td></tr><tr><td>D12</td><td>3/9</td><td>야간</td><td>L1</td><td>조립</td><td>P-30</td><td>50</td></tr><tr><td>D13</td><td>3/10</td><td>주간</td><td>L2</td><td>절단</td><td>P-10</td><td>85</td></tr><tr><td>D14</td><td>3/10</td><td>야간</td><td>L2</td><td>용접</td><td>P-40</td><td>75</td></tr><tr><td>D15</td><td>3/11</td><td>주간</td><td>L1</td><td>조립</td><td>P-20</td><td>95</td></tr><tr><td>D16</td><td>3/11</td><td>야간</td><td>L1</td><td>절단</td><td>P-10</td><td>65</td></tr></tbody></table></div><div class="tables"><table class=""><caption>품목(5건)</caption><thead><tr><th>품목코드</th><th>품목명</th></tr></thead><tbody><tr><td>P-10</td><td>고정 브래킷</td></tr><tr><td>P-20</td><td>축 커버</td></tr><tr><td>P-20</td><td>축 커버(구형)</td></tr><tr><td>P-30</td><td>센서 받침</td></tr><tr><td>P-40</td><td>배관 클립</td></tr></tbody></table><div><table><caption>엑셀 집계 파일의 라인별 합계</caption><thead><tr><th>라인</th><th>수식</th><th>값</th></tr></thead><tbody><tr><td>L1</td><td>=SUMIF(D2:D16,"L1",G2:G16)</td><td>665</td></tr><tr><td>L2</td><td>=SUMIF(D2:D16,"L2",G2:G16)</td><td>550</td></tr></tbody></table><p><b>새 납품 조회 요청</b> P-10의 3월 5일부터 기록을 전표번호·작업일·생산수량 순서로, 작업일이 빠른 것부터 보여 주세요.</p></div></div></div>
+<div class="task-row"><b>11주 · 원자료 불러오기</b><p>두 표의 레코드 수와 공통 필드를 쓰고, 품목코드를 품목의 기본 키로 정할 수 없는 까닭을 찾으세요.</p><div class="write"></div><div class="write"></div></div>
+<div class="task-row"><b>12주 · 조건 질의와 전표 대조</b><p>야간 기록만 전표번호 순으로 찾는 SQL과 결과 행 수, 첫·마지막 전표를 원자료와 대조한 내용을 쓰세요.</p><div class="write"></div><div class="write"></div></div>
+<div class="task-row"><b>13주 · 기간 조건 질의문</b><p>3월 4일부터 3월 10일까지의 절단 기록을 찾는 SQL과 결과 전표를 쓰고 양 끝 날짜를 검산하세요.</p><div class="write"></div><div class="write"></div></div>
+<div class="task-row"><b>14주 · 그룹 질의와 집계 차이</b><p>라인별 생산 합계를 구하는 SQL과 값을 쓰고, 엑셀 집계와 다른 까닭을 찾으세요.</p><div class="write"></div><div class="write"></div></div>
+<div class="task-row"><b>15주 · 연결 질의 결과표</b><p>전표번호·품목명·생산수량을 보이는 연결 질의를 쓰고, 결과가 16행이 아닌 까닭과 바로잡을 방법을 설명하세요.</p><div class="write"></div><div class="write"></div></div>
+<div class="task-row"><b>16주 · 최종 질의와 검산</b><p>주간 기록을 작업일·라인·품목코드·생산수량 순서로, 수량이 많은 것부터 보이는 SQL과 맨 위·아래 값을 쓰고 야간으로 바꿔 실행한 결과도 쓰세요.</p><div class="write"></div><div class="write"></div></div>
+<div class="task-row"><b>17주 · 독립 질의와 인계 설명</b><p>새 납품 조회 요청을 SQL로 쓰고, 원자료에서 센 건수와 결과를 대조해 받는 사람에게 전할 말을 쓰세요.</p><div class="write"></div><div class="write"></div></div>
+<button id="print" type="button">빈 학습지 A4 인쇄</button></section>
+<section id="assignment"><h2>개인 파일 과제 · 질의문과 결과표</h2><a href="#worksheet">학습지의 자료 다시 보기</a><div class="handout"><p>액세스에서 「외부 데이터 → Excel」로 두 시트를 가져와 질의를 저장하세요. 이름은 반_번호_이름_생산질의_v1.accdb 처럼 씁니다. <b>데이터베이스 파일과 아래 답안 파일 두 개</b>를 함께 냅니다.</p><a class="download" href="files/query-source.xlsx" download="1급_질의_생산전표_v1.xlsx">전표·품목 원자료 내려받기</a></div><form id="answer" data-tool="dbquery" data-task="컴활 1급 6~8차시 · 데이터베이스 질의로 조건별 생산 기록 찾기"><div class="identity"><label>반<input name="cls" maxlength="40" required></label><label>번호<input name="num" maxlength="20" required></label><label>이름<input name="student" maxlength="40" required></label></div>
+<label>11주 · 원자료 불러오기<textarea name="part1" placeholder="두 표의 행 수, 공통 필드, 기본 키가 안 되는 까닭을 쓰세요." maxlength="500" required></textarea></label>
+<label>12주 · 조건 질의와 전표 대조<textarea name="part2" placeholder="SQL, 행 수, 첫·마지막 전표와 교대를 쓰세요." maxlength="600" required></textarea></label>
+<label>13주 · 기간 조건 질의문<textarea name="part3" placeholder="SQL, 결과 전표, 시작일·종료일 전표를 쓰세요." maxlength="700" required></textarea></label>
+<label>14주 · 그룹 질의와 집계 차이<textarea name="part4" placeholder="SQL, L1·L2의 합계, 차이와 원인을 쓰세요." maxlength="700" required></textarea></label>
+<label>15주 · 연결 질의 결과표<textarea name="part5" placeholder="SQL, 결과 행 수, 늘어난 까닭, 바로잡을 방법을 쓰세요." maxlength="800" required></textarea></label>
+<label>16주 · 최종 질의와 검산<textarea name="part6" placeholder="SQL, 주간의 맨 위·맨 아래, 야간의 맨 위·맨 아래를 쓰세요." maxlength="800" required></textarea></label>
+<label>17주 · 독립 질의와 인계 설명<textarea name="part7" placeholder="SQL, 결과 전표와 행 수, 전할 말을 쓰세요." maxlength="800" required></textarea></label><button class="primary" type="submit">답안 파일 내려받기</button><p role="status" id="status"></p><p>내려받은 파일을 선생님이 안내한 곳에 제출하세요.</p></form></section><nav class="module-nav screen" aria-label="과목 안 이동"><a href="index.html">← 컴활 1급 SQL 연습소 홈</a></nav></main><script>'use strict';
+const slides = Array.from(document.querySelectorAll('.slide'));
+const prev = document.querySelector('#prev');
+const next = document.querySelector('#next');
+let current = 0;
+
+function showSlide(index) {
+  current = index;
+  slides.forEach((slide, i) => slide.hidden = i !== index);
+  document.querySelector('#position').textContent = (index + 1) + ' / ' + slides.length;
+  prev.disabled = index === 0;
+  next.disabled = index === slides.length - 1;
+}
+prev.addEventListener('click', () => showSlide(current - 1));
+next.addEventListener('click', () => showSlide(current + 1));
+showSlide(0);
+
+const SLIPS = {"columns": ["전표번호", "작업일", "교대", "라인", "공정", "품목코드", "생산수량"], "rows": [["D01", "2027-03-02", "주간", "L1", "절단", "P-10", 120], ["D02", "2027-03-02", "야간", "L2", "용접", "P-20", 80], ["D03", "2027-03-03", "주간", "L1", "절단", "P-30", 60], ["D04", "2027-03-03", "야간", "L1", "조립", "P-10", 100], ["D05", "2027-03-04", "주간", "L2", "용접", "P-20", 50], ["D06", "2027-03-04", "야간", "L2", "절단", "P-40", 90], ["D07", "2027-03-05", "주간", "L1", "용접", "P-10", 70], ["D08", "2027-03-05", "야간", "L1", "절단", "P-30", 40], ["D09", "2027-03-08", "주간", "L2", "조립", "P-40", 110], ["D10", "2027-03-08", "야간", "L2", "용접", "P-10", 60], ["D11", "2027-03-09", "주간", "L1", "절단", "P-20", 130], ["D12", "2027-03-09", "야간", "L1", "조립", "P-30", 50], ["D13", "2027-03-10", "주간", "L2", "절단", "P-10", 85], ["D14", "2027-03-10", "야간", "L2", "용접", "P-40", 75], ["D15", "2027-03-11", "주간", "L1", "조립", "P-20", 95], ["D16", "2027-03-11", "야간", "L1", "절단", "P-10", 65]]};
+document.querySelector('#sqlrun').addEventListener('click', () => {
+  // 액세스의 #2027-03-04# 날짜 표기를 이 화면의 문자열 날짜로 바꿔 실행
+  const text = document.querySelector('#sqltext').value.replace(/#\s*(\d{4})-(\d{1,2})-(\d{1,2})\s*#/g, (m, y, a, b) => "'" + y + '-' + a.padStart(2, '0') + '-' + b.padStart(2, '0') + "'").replace(/;\s*$/, '');
+  const note = document.querySelector('#sqlnote');
+  const table = document.querySelector('#sqlout');
+  table.replaceChildren();
+  if (/\bJOIN\b/i.test(text)) { note.textContent = '두 표를 잇는 질의는 액세스에서 실행하세요.'; return; }
+  const result = SQLEngine.run(text, SLIPS);
+  if (result.error) { note.textContent = '실행하지 못했습니다. ' + result.error; return; }
+  note.textContent = '결과 ' + result.rows.length + '행';
+  const head = table.createTHead().insertRow();
+  result.columns.forEach(name => { const th = document.createElement('th'); th.textContent = name; head.append(th); });
+  const body = table.createTBody();
+  result.rows.forEach(row => { const tr = body.insertRow(); row.forEach(value => { tr.insertCell().textContent = value; }); });
+});
+
+document.querySelectorAll('.quick').forEach(card => {
+  const choices = card.querySelectorAll('button');
+  choices.forEach((button, index) => button.addEventListener('click', () => {
+    for (const choice of choices) choice.disabled = true;
+    const result = card.querySelector('[role=status]');
+    const correct = index === Number(card.dataset.correct);
+    result.textContent = (correct ? '맞았습니다. ' : '다시 살펴보세요. ') + card.dataset.explanation;
+  }));
+});
+document.querySelector('#print').addEventListener('click', () => window.print());
+
+const form = document.querySelector('#answer');
+let previous = '';
+let id = '';
+form.addEventListener('input', event => event.target.setCustomValidity(''));
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  for (const field of form.querySelectorAll('[required]')) {
+    if (!field.value.trim()) {
+      field.setCustomValidity('내용을 입력하세요.');
+      field.reportValidity();
+      return;
+    }
+  }
+  const read = key => form.elements.namedItem(key).value.trim();
+  const answers = Array.from(form.querySelectorAll('textarea'), field =>
+    field.labels[0].textContent.trim() + ' · ' + field.value.trim());
+  const payload = {type:'practice-answer-v1', tool:form.dataset.tool, cls:read('cls'), num:read('num'),
+    name:read('student'), task:form.dataset.task, answers};
+  const signature = JSON.stringify(payload);
+  if (previous !== signature) { id = crypto.randomUUID(); previous = signature; }
+  const file = new Blob([JSON.stringify({...payload,id},null,2)], {type:'application/json'});
+  const url = URL.createObjectURL(file);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = [payload.cls,payload.num,payload.name,payload.tool].join('_').replace(/[<>:"/\\|?*]/g,'_') + '.json';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url),30000);
+  document.querySelector('#status').textContent = '답안 파일을 내려받았습니다. 선생님이 안내한 곳에 제출하세요.';
+});</script>
+<script src="https://hongyul67-cpu.github.io/links/answer-submit.js" defer></script>
+</body></html>
