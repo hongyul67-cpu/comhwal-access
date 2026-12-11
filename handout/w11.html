@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>11주 유인물 · 원자료를 불러온 데이터베이스 · 컴퓨터활용능력 1급</title>
+<link rel="stylesheet" href="https://hongyul67-cpu.github.io/links/handout.css">
+<style>.hd-page .hd-ref{font-size:10.5pt}.hd-lines i{border-color:#677682;height:8.7mm}.hd-page .hd-foot{border:0;margin-top:2mm}.hd-page .hd-ref td,.hd-page .hd-ref th{height:8.8mm}.hd-page .hd-q{margin-bottom:1.1mm}.hd-page .hd-link,.hd-page .hd-foot{font-size:10.5pt}.hd-page th,.hd-page td{overflow-wrap:anywhere}@media screen and (max-width:820px){.hd-page .hd-ref,.hd-page .hd-link,.hd-page .hd-foot{font-size:15px}}</style>
+</head><body class="hd">
+<nav class="hd-bar" aria-label="유인물 이동"><a href="../query-lab.html?w=11#slides">11주 수업 슬라이드</a><a href="https://hongyul67-cpu.github.io/links-master/semester/computer-skills-1.html#w11">17주 작업표</a><a href="../index.html">과목 홈</a><button type="button" onclick="print()">A4 인쇄</button></nav>
+<article class="hd-page">
+<header class="hd-head"><p class="hd-course">컴퓨터활용능력 1급 · 11주(21~22차시) · 모듈 3 생산 기록 질의</p><h1>원자료를 불러온 데이터베이스</h1><p class="hd-who">반<span></span>번호<span></span>이름<span class="name"></span></p></header>
+<p class="hd-link"><b>오늘 볼 것</b> 슬라이드 1장 「가져온 뒤에는 행 수부터 맞춘다」 · 전자칠판 10장<br><b>이어 받기</b> 10주에 단가를 찾던 품목코드를 떠올리세요. 이번에는 액세스에서 새 전표와 품목을 연결합니다.</p>
+<section class="hd-ref"><p class="hd-cap">자료 11 · 가져오기 점검 · 전표는 D01~D16입니다. 각 시트 첫 줄은 필드 이름입니다.</p><table><thead><tr><th>시트</th><th>첫 줄 포함 행 수</th><th>필드 또는 코드</th></tr></thead><tbody><tr><th>전표</th><td>17</td><td>전표번호, 작업일, 교대, 라인, 공정, 품목코드, 생산수량</td></tr><tr><th>품목</th><td>6</td><td>품목코드, 품목명</td></tr><tr><th>품목 앞 세 건</th><td>2~4행</td><td>P-10 브래킷, P-20 축 커버, P-20 축 커버(구형)</td></tr><tr><th>품목 뒤 두 건</th><td>5~6행</td><td>P-30 받침, P-40 클립</td></tr></tbody></table></section>
+<section class="hd-q"><h2><span class="hd-n">1</span>표에서 가로 한 건은 레코드이고 세로 한 열은 (　　　)입니다. <em class="hd-kind">빈칸</em></h2><div class="hd-lines"><i></i></div></section>
+<section class="hd-q"><h2><span class="hd-n">2</span>전표번호와 품목명을 각각 처음 저장된 시트에 연결하세요. <em class="hd-kind">짝짓기</em></h2><div class="hd-lines"><i></i></div></section>
+<section class="hd-q"><h2><span class="hd-n">3</span>두 표에 공통으로 있는 필드 이름에 밑줄을 그으세요. <em class="hd-kind">표시</em></h2><div class="hd-lines"><i></i></div></section>
+<section class="hd-q hd-ex"><h2><span class="hd-n">4</span>제목 없는 명단이 필드 이름 한 줄을 포함해 31행이라면 자료는 몇 건인가요? <em class="hd-kind">풀이 예제</em></h2><table><thead><tr><th>살펴본 말·수</th><th>생각한 순서</th><th>쓴 답</th></tr></thead><tbody><tr><th>31행 중 필드 이름 1행</th><td>31−1</td><td>30건</td></tr></tbody></table></section>
+<section class="hd-q"><h2><span class="hd-n">5</span>전표와 품목을 각각 가져온 뒤 맞아야 하는 레코드 수를 쓰세요. <em class="hd-kind">따라 풀기</em></h2><div class="hd-lines"><i></i></div></section>
+<section class="hd-q"><h2><span class="hd-n">6</span>품목에서 두 번 나오는 코드와 두 품목명을 적으세요. <em class="hd-kind">따라 풀기</em></h2><div class="hd-lines"><i></i><i></i></div></section>
+<section class="hd-q"><h2><span class="hd-n">7</span>가져온 두 표의 건수와 연결 필드, 품목에서 이 필드를 기본 키로 쓰기 어려운 근거를 쓰세요. <em class="hd-kind">혼자 풀기</em></h2><div class="hd-lines"><i></i><i></i><i></i></div></section>
+<section class="hd-q"><h2><span class="hd-n">8</span>가져온 전표가 17건이라면 먼저 어떤 설정을 확인할까요? <em class="hd-kind">마지막 확인</em></h2><div class="hd-lines"><i></i></div></section>
+<footer class="hd-foot"><p><b>유인물 7번 → 파일 과제</b> 1번 11주 · 원자료 불러오기<br>유인물을 모아 두세요. 다음 주 활동 · 조건 질의와 전표 대조표</p></footer></article>
+</body></html>
