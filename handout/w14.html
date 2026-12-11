@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>14주 유인물 · 그룹 질의와 집계 차이 메모 · 컴퓨터활용능력 1급</title>
+<link rel="stylesheet" href="https://hongyul67-cpu.github.io/links/handout.css">
+<style>.hd-page .hd-ref{font-size:10.5pt}.hd-lines i{border-color:#677682;height:8.7mm}.hd-page .hd-foot{border:0;margin-top:2mm}.hd-page .hd-ref td,.hd-page .hd-ref th{height:8.8mm}.hd-page .hd-q{margin-bottom:1.1mm}.hd-page .hd-link,.hd-page .hd-foot{font-size:10.5pt}.hd-page th,.hd-page td{overflow-wrap:anywhere}@media screen and (max-width:820px){.hd-page .hd-ref,.hd-page .hd-link,.hd-page .hd-foot{font-size:15px}}</style>
+</head><body class="hd">
+<nav class="hd-bar" aria-label="유인물 이동"><a href="../query-lab.html?w=14#slides">14주 수업 슬라이드</a><a href="https://hongyul67-cpu.github.io/links-master/semester/computer-skills-1.html#w14">17주 작업표</a><a href="../index.html">과목 홈</a><button type="button" onclick="print()">A4 인쇄</button></nav>
+<article class="hd-page">
+<header class="hd-head"><p class="hd-course">컴퓨터활용능력 1급 · 14주(27~28차시) · 모듈 3 생산 기록 질의</p><h1>그룹 질의와 집계 차이 메모</h1><p class="hd-who">반<span></span>번호<span></span>이름<span class="name"></span></p></header>
+<p class="hd-link"><b>오늘 볼 것</b> 슬라이드 4장 「묶어서 합계를 낸다」 · 전자칠판 14장<br><b>이어 받기</b> 13주까지 걸었던 조건을 풀고 11주 전표 16건을 모두 다시 집계합니다.</p>
+<section class="hd-ref"><p class="hd-cap">자료 14 · 생산수량(개) · 전표는 2~17행에 있습니다. 엑셀의 D열은 라인, G열은 생산수량입니다.</p><table><thead><tr><th>라인</th><th>생산수량 묶음(전표번호 순)</th><th>엑셀 계산값(개)</th></tr></thead><tbody><tr><th>L1 앞 5건</th><td>120, 60, 100, 70, 40</td><td>L1 전체 665</td></tr><tr><th>L1 뒤 4건</th><td>130, 50, 95, 65(D16)</td><td>D16은 17행</td></tr><tr><th>L2 7건</th><td>80, 50, 90, 110, 60, 85, 75</td><td>L2 전체 550</td></tr><tr><th>엑셀 수식</th><td>=SUMIF(D2:D16,"L1",G2:G16)</td><td>L2도 같은 범위</td></tr></tbody></table></section>
+<section class="hd-q"><h2><span class="hd-n">1</span>SQL에서 같은 라인끼리 묶을 때 GROUP (　　　) 라인을 씁니다. <em class="hd-kind">빈칸</em></h2><div class="hd-lines"><i></i></div></section>
+<section class="hd-q"><h2><span class="hd-n">2</span>COUNT(*)와 SUM(생산수량)을 건수·수량 합계에 연결하세요. <em class="hd-kind">짝짓기</em></h2><div class="hd-lines"><i></i></div></section>
+<section class="hd-q"><h2><span class="hd-n">3</span>엑셀 수식의 두 범위에서 마지막 행 번호에 표시하세요. <em class="hd-kind">표시</em></h2><div class="hd-lines"><i></i></div></section>
+<section class="hd-q hd-ex"><h2><span class="hd-n">4</span>L3가 25개, 45개 두 건으로 나뉘면 그룹 질의 한 행에는 무엇이 나오나요? <em class="hd-kind">풀이 예제</em></h2><table><thead><tr><th>살펴본 말·수</th><th>생각한 순서</th><th>쓴 답</th></tr></thead><tbody><tr><th>L3 두 전표</th><td>25+45</td><td>L3, 70개</td></tr></tbody></table></section>
+<section class="hd-q"><h2><span class="hd-n">5</span>L1의 두 묶음을 각각 더한 뒤 라인 합계를 구하세요. <em class="hd-kind">따라 풀기</em></h2><div class="hd-lines"><i></i></div></section>
+<section class="hd-q"><h2><span class="hd-n">6</span>L2의 일곱 값을 더한 뒤 두 라인의 전체 생산수량을 적으세요. <em class="hd-kind">따라 풀기</em></h2><div class="hd-lines"><i></i><i></i></div></section>
+<section class="hd-q"><h2><span class="hd-n">7</span>라인별 합계 SQL, 두 결과와 엑셀의 차이, 누락 전표와 수정할 두 범위를 쓰세요. <em class="hd-kind">혼자 풀기</em></h2><div class="hd-lines"><i></i><i></i><i></i></div></section>
+<section class="hd-q"><h2><span class="hd-n">8</span>‘전표 D16’과 ‘셀 D16’은 각각 무엇을 가리키나요? <em class="hd-kind">마지막 확인</em></h2><div class="hd-lines"><i></i></div></section>
+<footer class="hd-foot"><p><b>유인물 7번 → 파일 과제</b> 4번 14주 · 그룹 질의와 집계 차이<br>유인물을 모아 두세요. 다음 주 활동 · 연결 질의 결과표</p></footer></article>
+</body></html>
