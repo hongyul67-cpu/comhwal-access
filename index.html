@@ -436,7 +436,7 @@ function veilFig(fn){
                 run:{ kind:'blank' } });
     BoardPro.open({
       title:'📽️ 컴활 1급 실기 · 데이터베이스 · 수업 슬라이드',
-      sub:'요점 → <b>발문</b> → 퀴즈 → 정답을 하나씩 엽니다. 화면 어디든 바로 판서됩니다.<br>'+
+      sub:'그림을 보고 설명한 뒤 같이 복습하자와 이 장의 활동지를 엽니다. 단원 끝에 형성평가를 엽니다. 화면 어디든 바로 판서됩니다.<br>'+
           '요점 속 <b>파란 빈칸</b>은 눌러야 답이 보입니다.',
       menu: menu,
       fig: veilFig(function(s){ var h = slideFig(s); if (h) return h; return (s.fig && LF[s.fig]) ? LF[s.fig]() : ''; })
@@ -476,5 +476,6 @@ window.addEventListener('load',function(){
  document.getElementById('openBoard')?.click();
  }
 })
-</script></body>
+</script><script src="slide-materials.js" data-course="access"></script>
+</body>
 </html>
