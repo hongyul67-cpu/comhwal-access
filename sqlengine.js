@@ -36,8 +36,17 @@
     while (i < n) {
       var c = s[i];
       if (c === ' ' || c === '\t' || c === '\n' || c === '\r') { i++; continue; }
-      if (isD(c) || (c === '.' && isD(s[i + 1]))) { var num = ''; while (i < n && (isD(s[i]) || s[i] === '.')) num += s[i++]; t.push({ t: 'num', v: parseFloat(num) }); continue; }
-      if (c === "'" || c === '"') { var q = c; i++; var str = ''; while (i < n) { if (s[i] === q) { if (s[i + 1] === q) { str += q; i += 2; continue; } i++; break; } str += s[i++]; } t.push({ t: 'str', v: str }); continue; }
+      if (isD(c) || (c === '.' && isD(s[i + 1]))) {
+        var num = ''; while (i < n && (isD(s[i]) || s[i] === '.')) num += s[i++];
+        if (!Number.isFinite(Number(num))) throw '숫자의 소수점 확인이 필요합니다.';
+        t.push({ t: 'num', v: Number(num) }); continue;
+      }
+      if (c === '[') {
+        var end = s.indexOf(']', i + 1);
+        if (end < 0 || end === i + 1) throw '대괄호 안의 표나 열 이름을 확인하세요.';
+        t.push({ t: 'id', v: s.slice(i + 1, end) }); i = end + 1; continue;
+      }
+      if (c === "'" || c === '"') { var q = c; i++; var str = '', closed = false; while (i < n) { if (s[i] === q) { if (s[i + 1] === q) { str += q; i += 2; continue; } closed = true; i++; break; } str += s[i++]; } if (!closed) throw '문자열 끝의 따옴표가 없습니다.'; t.push({ t: 'str', v: str }); continue; }
       if (isAlpha(c)) { var id = ''; while (i < n && (isAlpha(s[i]) || isD(s[i]) || s[i] === '.')) id += s[i++]; var up = id.toUpperCase(); t.push({ t: KW.indexOf(up) >= 0 ? 'kw' : 'id', v: KW.indexOf(up) >= 0 ? up : id }); continue; }
       var two = s.substr(i, 2);
       if (two === '<>' || two === '<=' || two === '>=' || two === '!=') { t.push({ t: 'op', v: two === '!=' ? '<>' : two }); i += 2; continue; }
@@ -82,7 +91,12 @@
 
     function colName() { var t2 = next(); if (!t2 || (t2.t !== 'id' && t2.t !== 'kw')) throw '컬럼 이름이 필요'; return t2.v; }
     function parseOrd() {
-      var name = colName();
+      var first = p, name = colName();
+      if (peek() && (peek().t === 'star' || (peek().t === 'op' && '+-/'.includes(peek().v)))) {
+        p = first;
+        var expr = parseArith();
+        name = exprLabel(expr);
+      }
       if (peek() && peek().t === 'lp') { next(); var arg = (peek() && peek().t === 'star') ? (next(), '*') : colName(); if (!peek() || peek().t !== 'rp') throw ') 필요'; next(); name = name.toUpperCase() + '(' + arg + ')'; }
       var dir = 'ASC'; if (isKw('ASC')) next(); else if (isKw('DESC')) { next(); dir = 'DESC'; } return { col: name, dir: dir };
     }
@@ -185,7 +199,11 @@
 
   /* ---------- 실행 ---------- */
   /* ── 액션 쿼리 (INSERT / UPDATE / DELETE) : 새 테이블 상태를 반환 ── */
-  function runAction(sql, table) {
+  function checkTable(got, expected) {
+    if (expected && got.toUpperCase() !== expected.toUpperCase()) throw '문제에 표시된 ' + expected + ' 테이블을 사용하세요.';
+  }
+
+  function runAction(sql, table, expected) {
     var toks;
     try { toks = tokenize(sql); } catch (e) { return { error: String(e) }; }
     var p = 0;
@@ -196,12 +214,12 @@
     function ident() { var t = next(); if (!t || (t.t !== 'id' && t.t !== 'kw')) throw '이름이 필요'; return t.v; }
 
     var cols = table.columns;
-    var idx = {}; cols.forEach(function (c, i) { idx[c.toUpperCase()] = i; });
+    var idx = Object.create(null); cols.forEach(function (c, i) { idx[c.toUpperCase()] = i; });
     function ci(name) { var k = name.toUpperCase(); if (!(k in idx)) throw '없는 컬럼: ' + name; return idx[k]; }
     var rows = table.rows.map(function (r) { return r.slice(); });   // 깊은 복사
 
     function cmp(op, a, b) {
-      if (a === null || b === null) return op === '<>' ? (a !== b) : (op === '=' ? (a === b) : false);
+      if (a === null || b === null) return false;
       var na = Number(a), nb = Number(b), num = (typeof a === 'number' || (!isNaN(na) && a !== '')) && (typeof b === 'number' || (!isNaN(nb) && b !== ''));
       var av = num ? na : String(a), bv = num ? nb : String(b);
       switch (op) { case '=': return av === bv; case '<>': return av !== bv; case '<': return av < bv; case '>': return av > bv; case '<=': return av <= bv; case '>=': return av >= bv; }
@@ -213,8 +231,8 @@
         if (t.t === 'num') return t.v;
         if (t.t === 'str') return t.v;
         if (t.t === 'kw' && t.v === 'NULL') return null;
-        if (row && ((t.v + '').toUpperCase() in idx)) return row[ci(t.v)];
-        return t.v;
+        if (row && t.t === 'id') return row[ci(t.v)];
+        throw '열 이름과 따옴표를 확인하세요.';
       };
     }
     function setExpr() {
@@ -230,11 +248,13 @@
       return a;
     }
     function parseWhere() {
-      function orE() { var l = andE(); while (isVal('OR')) { next(); var r = andE(), a = l; l = function (row) { return a(row) || r(row); }; } return l; }
-      function andE() { var l = cmpE(); while (isVal('AND')) { next(); var r = cmpE(), a = l; l = function (row) { return a(row) && r(row); }; } return l; }
+      function orE() { var l = andE(); while (isVal('OR')) { next(); let r = andE(), a = l; l = function (row) { return a(row) || r(row); }; } return l; }
+      function andE() { var l = cmpE(); while (isVal('AND')) { next(); let r = cmpE(), a = l; l = function (row) { return a(row) && r(row); }; } return l; }
       function cmpE() {
         if (peek() && peek().t === 'lp') { next(); var e = orE(); if (!peek() || peek().t !== 'rp') throw ') 필요'; next(); return e; }
-        var lt = valNode(); var op = (peek() && peek().t === 'op') ? next().v : '='; var rt = valNode();
+        var lt = valNode();
+        if (!peek() || peek().t !== 'op' || !['=','<>','>','<','>=','<='].includes(peek().v)) throw '비교 연산자가 필요합니다.';
+        var op = next().v, rt = valNode();
         return function (row) { return cmp(op, lt(row), rt(row)); };
       }
       return orE();
@@ -242,43 +262,51 @@
 
     var cmd = next().v.toUpperCase();
     if (cmd === 'INSERT') {
-      eat('INTO'); ident();
+      eat('INTO'); checkTable(ident(), expected);
       var names = null;
       if (peek() && peek().t === 'lp') { next(); names = [ident()]; while (peek() && peek().t === 'comma') { next(); names.push(ident()); } if (!peek() || peek().t !== 'rp') throw ') 필요'; next(); }
       eat('VALUES'); if (!peek() || peek().t !== 'lp') throw '( 필요'; next();
       var vs = [valNode()(null)]; while (peek() && peek().t === 'comma') { next(); vs.push(valNode()(null)); }
       if (!peek() || peek().t !== 'rp') throw ') 필요'; next();
       var nm = names || cols;
+      if (new Set(nm.map(ci)).size !== nm.length) throw '추가할 열 이름이 중복되었습니다.';
       if (nm.length !== vs.length) throw '열 수와 값 수가 다릅니다';
       var nr = cols.map(function () { return null; });
       nm.forEach(function (c, i) { nr[ci(c)] = vs[i]; });
       rows.push(nr);
     } else if (cmd === 'DELETE') {
       if (peek() && peek().t === 'star') next();
-      eat('FROM'); ident();
+      eat('FROM'); checkTable(ident(), expected);
       var pred = null; if (isVal('WHERE')) { next(); pred = parseWhere(); }
       rows = rows.filter(function (r) { return pred ? !pred(r) : false; });
     } else if (cmd === 'UPDATE') {
-      ident(); eat('SET');
+      checkTable(ident(), expected); eat('SET');
       var sets = []; (function one() { var c = ident(); var e = next(); if (!e || e.v !== '=') throw '= 필요'; sets.push({ c: c, f: setExpr() }); if (peek() && peek().t === 'comma') { next(); one(); } })();
       var pred2 = null; if (isVal('WHERE')) { next(); pred2 = parseWhere(); }
-      rows.forEach(function (r) { if (!pred2 || pred2(r)) sets.forEach(function (s) { r[ci(s.c)] = s.f(r); }); });
+      sets.forEach(function (item) { ci(item.c); });
+      rows.forEach(function (r) {
+        if (pred2 && !pred2(r)) return;
+        var before = r.slice();
+        sets.forEach(function (s) { r[ci(s.c)] = s.f(before); });
+      });
     } else return { error: '지원하지 않는 명령: ' + cmd };
-    return { columns: cols.slice(), rows: rows, action: true };
+    if (p !== toks.length) throw 'SQL 구문 오류: 실행 문장 뒤에 불필요한 내용이 있습니다.';
+    return { columns: cols.slice(), rows: rows, action: true, command: cmd };
   }
 
-  function run(sql, table) {
+  function run(sql, table, expected) {
+    expected = expected || table.name;
     var clean = String(sql).replace(/;\s*$/, '').trim();
     var head = (clean.split(/\s+/)[0] || '').toUpperCase();
     if (head === 'INSERT' || head === 'UPDATE' || head === 'DELETE') {
-      try { return runAction(clean, table); } catch (e) { return { error: String(e) }; }
+      try { return runAction(clean, table, expected); } catch (e) { return { error: String(e) }; }
     }
     var ast;
-    try { ast = parse(clean); }
+    try { ast = parse(clean); checkTable(ast.from, expected); }
     catch (e) { return { error: String(e) }; }
     try {
       var cols = table.columns;
-      var idx = {}; cols.forEach(function (c, i) { idx[c.toUpperCase()] = i; });
+      var idx = Object.create(null); cols.forEach(function (c, i) { idx[c.toUpperCase()] = i; });
       function cellByName(row, name) { var k = name.toUpperCase(); if (!(k in idx)) throw '없는 컬럼: ' + name; return row[idx[k]]; }
 
       function evalVal(node, row) {
@@ -286,33 +314,38 @@
         if (node.v === 'str') return node.val;
         if (node.v === 'null') return null;
         if (node.v === 'arith') return arith(node.op, evalVal(node.l, row), evalVal(node.r, row));
+        if (node.v === 'agg') throw '집계 조건은 HAVING에 적으세요.';
         if (node.v === 'col') return cellByName(row, node.name);
         return null;
       }
       function cmp(op, a, b) {
-        if (a === null || b === null) return false;
+        if (a === null || b === null) return null;
         var na = Number(a), nb = Number(b), bothNum = (typeof a === 'number' || (!isNaN(na) && a !== '')) && (typeof b === 'number' || (!isNaN(nb) && b !== ''));
         var av, bv; if (bothNum) { av = na; bv = nb; } else { av = String(a); bv = String(b); }
         switch (op) { case '=': return av === bv; case '<>': return av !== bv; case '<': return av < bv; case '>': return av > bv; case '<=': return av <= bv; case '>=': return av >= bv; }
       }
       function like(val, pat) {
+        if (val == null || pat == null) return null;
         var re = '^' + String(pat).replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/%/g, '.*').replace(/_/g, '.').replace(/\*/g, '.*').replace(/\?/g, '.') + '$';
         return new RegExp(re, 'i').test(String(val === null ? '' : val));
       }
-      function evalCond(node, row) {
+      function negate(a) { return a == null ? null : !a; }
+      function and(a,b) { return a === false || b === false ? false : (a == null || b == null ? null : true); }
+      function or(a,b) { return a === true || b === true ? true : (a == null || b == null ? null : false); }
+      function evalCond(node, row, group) {
+        function value(n) { return group ? havingVal(n, group) : evalVal(n, row); }
         if (!node) return true;
         switch (node.op) {
-          case 'AND': return evalCond(node.l, row) && evalCond(node.r, row);
-          case 'OR': return evalCond(node.l, row) || evalCond(node.r, row);
-          case 'NOT': return !evalCond(node.x, row);
-          case 'BETWEEN': { var x = evalVal(node.x, row); return cmp('>=', x, evalVal(node.lo, row)) && cmp('<=', x, evalVal(node.hi, row)); }
-          case 'IN': { var xv = evalVal(node.x, row); return node.list.some(function (v) { return cmp('=', xv, evalVal(v, row)); }); }
-          case 'LIKE': return like(evalVal(node.x, row), evalVal(node.pat, row));
-          case 'ISNULL': return evalVal(node.x, row) === null;
-          case 'ISNOTNULL': return evalVal(node.x, row) !== null;
-          case '=': case '<>': case '<': case '>': case '<=': case '>=':
-            return cmp(node.op, evalVal(node.l, row), evalVal(node.r, row));
-          default: return !!evalVal(node, row);
+          case 'AND': return and(evalCond(node.l, row, group), evalCond(node.r, row, group));
+          case 'OR': return or(evalCond(node.l, row, group), evalCond(node.r, row, group));
+          case 'NOT': return negate(evalCond(node.x, row, group));
+          case 'BETWEEN': { var x = value(node.x); return and(cmp('>=', x, value(node.lo)), cmp('<=', x, value(node.hi))); }
+          case 'IN': { var xv = value(node.x); return node.list.reduce(function (old, v) { return or(old, cmp('=',xv,value(v))); },false); }
+          case 'LIKE': return like(value(node.x), value(node.pat));
+          case 'ISNULL': return value(node.x) === null;
+          case 'ISNOTNULL': return value(node.x) !== null;
+          case '=': case '<>': case '<': case '>': case '<=': case '>=': return cmp(node.op, value(node.l), value(node.r));
+          default: { var t = value(node); return t == null ? null : !!t; }
         }
       }
 
@@ -326,14 +359,34 @@
       var hasAgg = items.some(function (it) { return it.kind === 'agg'; });
       var out = [];
       var outCols = items.map(function (it) { return it.alias; });
+      function columnCheck(name, grouped) {
+        var key = name.toUpperCase();
+        if (!(key in idx)) throw '없는 열: ' + name;
+        if (grouped && !(ast.groupBy || []).some(function (c) { return c.toUpperCase() === key; }))
+          throw '집계하지 않은 열을 GROUP BY에 지정하세요: ' + name;
+      }
+      function checkItem(t, grouped) {
+        if (t.kind === 'agg' || t.v === 'agg') {
+          if (!['COUNT','AVG','MAX','MIN','SUM'].includes(t.fn)) throw '지원하지 않는 집계 함수: ' + t.fn;
+          if (t.arg === '*' && t.fn !== 'COUNT') throw '전체 행(*)은 COUNT에만 사용하세요.';
+          if (t.arg !== '*') columnCheck(t.arg, false);
+        } else if (t.kind === 'col' || t.v === 'col') columnCheck(t.col || t.name, grouped);
+        else if (t.kind === 'expr') checkItem(t.node, grouped);
+        else if (t.v === 'arith') { checkItem(t.l, grouped); checkItem(t.r, grouped); }
+      }
+      (ast.groupBy || []).forEach(function (c) { columnCheck(c, false); });
+      items.forEach(function (it) { checkItem(it, ast.groupBy || hasAgg); });
+      if (ast.having && !ast.groupBy && !hasAgg) throw 'HAVING을 사용할 그룹이나 집계가 없습니다.';
 
       function aggVal(fn, arg, groupRows) {
         if (fn === 'COUNT') { if (arg === '*') return groupRows.length; return groupRows.filter(function (r) { return cellByName(r, arg) !== null && cellByName(r, arg) !== ''; }).length; }
-        var vals = groupRows.map(function (r) { return Number(cellByName(r, arg)); }).filter(function (x) { return !isNaN(x); });
+        var vals = groupRows.map(function (r) { return cellByName(r, arg); }).filter(function (x) { return x != null; });
+        if (!vals.length) return null;
+        if (fn === 'MIN' || fn === 'MAX') return vals.reduce(function (a, b) { return (fn === 'MIN' ? b < a : b > a) ? b : a; });
+        vals = vals.map(Number);
+        if (vals.some(isNaN)) throw '숫자 열에 집계 함수를 적용하세요.';
         if (fn === 'SUM') return vals.reduce(function (a, b) { return a + b; }, 0);
         if (fn === 'AVG') return vals.length ? vals.reduce(function (a, b) { return a + b; }, 0) / vals.length : null;
-        if (fn === 'MAX') return vals.length ? Math.max.apply(null, vals) : null;
-        if (fn === 'MIN') return vals.length ? Math.min.apply(null, vals) : null;
         throw '지원하지 않는 함수: ' + fn;
       }
       function rowFor(items, groupRows, keyRow) {
@@ -347,39 +400,21 @@
       if (ast.groupBy || hasAgg) {
         var groups = [];
         if (ast.groupBy) {
-          var map = {};
+          var map = Object.create(null);
           rows.forEach(function (r) {
-            var key = ast.groupBy.map(function (c) { return String(cellByName(r, c)); }).join('');
+            var key = JSON.stringify(ast.groupBy.map(function (c) { return cellByName(r, c); }));
             if (!map[key]) { map[key] = { key: r, rows: [] }; groups.push(map[key]); }
             map[key].rows.push(r);
           });
         } else { groups.push({ key: rows[0] || cols.map(function () { return null; }), rows: rows }); }
         groups.forEach(function (g) {
-          if (ast.having && !evalCondAgg(ast.having, g.rows)) return;
+          if (ast.having && !evalCond(ast.having, g.key, g.rows)) return;
           out.push({ vals: rowFor(items, g.rows, g.key), src: g.key });
         });
       } else {
         rows.forEach(function (r) { out.push({ vals: rowFor(items, [r], r), src: r }); });
       }
 
-      function evalCondAgg(node, groupRows) {
-        // HAVING: 집계 비교 지원 (예: COUNT(*)>2)
-        function v(n) {
-          if (n.v === 'num') return n.val; if (n.v === 'str') return n.val; if (n.v === 'null') return null;
-          if (n.agg) return aggVal(n.fn, n.arg, groupRows);
-          if (n.v === 'col') return groupRows.length ? cellByName(groupRows[0], n.name) : null;
-          return null;
-        }
-        // having 파서는 일반 식이라 집계가 col처럼 파싱됨 → 재작성: 여기선 단순 비교만
-        switch (node.op) {
-          case 'AND': return evalCondAgg(node.l, groupRows) && evalCondAgg(node.r, groupRows);
-          case 'OR': return evalCondAgg(node.l, groupRows) || evalCondAgg(node.r, groupRows);
-          case 'NOT': return !evalCondAgg(node.x, groupRows);
-          case '=': case '<>': case '<': case '>': case '<=': case '>=':
-            return cmp(node.op, havingVal(node.l, groupRows), havingVal(node.r, groupRows));
-          default: return true;
-        }
-      }
       function havingVal(node, groupRows) {
         if (node.v === 'num') return node.val; if (node.v === 'str') return node.val;
         if (node.v === 'arith') return arith(node.op, havingVal(node.l, groupRows), havingVal(node.r, groupRows));
@@ -388,6 +423,7 @@
           // 집계 별칭 또는 컬럼
           var it = items.filter(function (x) { return x.alias.toUpperCase() === node.name.toUpperCase(); })[0];
           if (it && it.kind === 'agg') return aggVal(it.fn, it.arg, groupRows);
+          columnCheck(node.name, true);
           return groupRows.length ? cellByName(groupRows[0], node.name) : null;
         }
         return null;
@@ -395,19 +431,29 @@
 
       // DISTINCT
       if (ast.distinct) {
-        var seen = {}, uniq = [];
-        out.forEach(function (r) { var k = r.vals.map(String).join(''); if (!seen[k]) { seen[k] = 1; uniq.push(r); } });
+        var seen = Object.create(null), uniq = [];
+        out.forEach(function (r) { var k = JSON.stringify(r.vals); if (!seen[k]) { seen[k] = 1; uniq.push(r); } });
         out = uniq;
       }
       // ORDER BY
       if (ast.orderBy) {
-        var ocols = ast.orderBy.map(function (o) { var i = outCols.map(function (c) { return c.toUpperCase(); }).indexOf(o.col.toUpperCase()); if (i < 0 && idx[o.col.toUpperCase()] !== undefined) i = -2 - idx[o.col.toUpperCase()]; return { i: i, dir: o.dir, name: o.col }; });
+        var ocols = ast.orderBy.map(function (o) { var i = outCols.map(function (c) { return c.toUpperCase(); }).indexOf(o.col.toUpperCase()); if (i < 0 && idx[o.col.toUpperCase()] !== undefined) i = -2 - idx[o.col.toUpperCase()]; if (i === -1) i = items.findIndex(function (item) {
+          if (item.kind === 'agg') return (item.fn+'('+item.arg+')').toUpperCase() === o.col.toUpperCase();
+          if (item.kind !== 'expr') return false;
+          function label(n) { return n.v === 'arith' ? label(n.l)+n.op+label(n.r) : (n.v === 'col' ? n.name : String(n.val)); }
+          return label(item.node).toUpperCase() === o.col.toUpperCase();
+        });
+        if (i === -1) throw '정렬 기준 열 확인: ' + o.col; return { i: i, dir: o.dir, name: o.col }; });
         out.sort(function (a, b) {
           for (var k = 0; k < ocols.length; k++) {
             var oi = ocols[k].i, av, bv;
             if (oi >= 0) { av = a.vals[oi]; bv = b.vals[oi]; }
             else if (oi <= -2) { var si = -oi - 2; av = a.src[si]; bv = b.src[si]; }
             else { continue; }
+            if (av == null || bv == null) {
+              if (av == null && bv == null) continue;
+              return (av == null ? -1 : 1) * (ocols[k].dir === 'DESC' ? -1 : 1);
+            }
             var na = Number(av), nb = Number(bv), num = !isNaN(na) && !isNaN(nb) && av !== '' && bv !== '';
             var x = num ? (na - nb) : (String(av) < String(bv) ? -1 : String(av) > String(bv) ? 1 : 0);
             if (x !== 0) return ocols[k].dir === 'DESC' ? -x : x;
@@ -415,7 +461,13 @@
           return 0;
         });
       }
-      return { columns: outCols, rows: out.map(function (o) { return o.vals; }), ordered: !!ast.orderBy };
+      var operators = [];
+      (function collect(node) {
+        if (!node || !node.op) return;
+        operators.push(node.op);
+        collect(node.l); collect(node.r); collect(node.x);
+      })(ast.where);
+      return { command:'SELECT', operators:operators, columns: outCols, rows: out.map(function (o) { return o.vals; }), ordered: !!ast.orderBy };
     } catch (e) { return { error: String(e) }; }
   }
 
